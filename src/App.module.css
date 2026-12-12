@@ -455,6 +455,17 @@
   font-weight: 700;
 }
 
+.feedbackDetail {
+  margin: -5px 0 9px;
+  color: #77786f;
+  text-align: center;
+  font-size: 11px;
+}
+
+.feedbackDetail strong {
+  color: var(--ink);
+}
+
 .replayButton {
   display: inline-flex;
   align-items: center;

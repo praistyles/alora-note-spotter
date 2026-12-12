@@ -186,8 +186,14 @@ function App() {
       playNotePair(note, currentNote).catch(reportAudioError);
     }
 
-    transitionRef.current = window.setTimeout(advanceRound, note === currentNote ? 900 : 1900);
+    if (note === currentNote) {
+      transitionRef.current = window.setTimeout(advanceRound, 900);
+    }
   }, [advanceRound, currentNote, feedback, gameStatus, mode, playSafely, reportAudioError]);
+
+  const continueAfterAnswer = useCallback(() => {
+    if (feedback === 'wrong') advanceRound();
+  }, [advanceRound, feedback]);
 
   const replayNote = useCallback(() => {
     if (gameStatus === 'playing' && currentNote !== null) playSafely(currentNote);
@@ -376,12 +382,22 @@ function App() {
                       </div>
                     </div>
                   ) : (
-                    <div className={styles.quizPrompt}>
+                    <div className={styles.quizPrompt} aria-live="polite">
                       <div className={`${styles.feedbackLine} ${feedback === 'correct' ? styles.feedbackCorrect : ''} ${feedback === 'wrong' ? styles.feedbackWrong : ''}`}>
                         {feedback === 'correct' ? <><span className={styles.feedbackIcon}>✓</span> That's right</>
-                          : feedback === 'wrong' ? <><span className={styles.feedbackIcon}>×</span> Listen to the difference</>
+                          : feedback === 'wrong' ? <><span className={styles.feedbackIcon}>×</span> Not quite</>
                             : 'Which key was that?'}
                       </div>
+                      {feedback === 'wrong' && (
+                        <>
+                          <p className={styles.feedbackDetail}>
+                            The correct key is <strong>{displayName(currentNote)}</strong>. Ready for the next question?
+                          </p>
+                          <button type="button" className={styles.primaryButton} onClick={continueAfterAnswer}>
+                            Next question <span aria-hidden="true">→</span>
+                          </button>
+                        </>
+                      )}
                       <button type="button" className={styles.replayButton} onClick={replayNote} aria-label="Play the note again">
                         <SoundIcon /> Play again
                       </button>
